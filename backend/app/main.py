@@ -1,7 +1,7 @@
 from fastapi import FastAPI, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from .routers import upload_router, dataset_router, clean_router, analysis_router, chart_router
+from .routers import upload_router, dataset_router, clean_router, analysis_router, chart_router, export_router
 
 app = FastAPI(
     title="DataSense API",
@@ -32,6 +32,8 @@ app.include_router(dataset_router)
 app.include_router(clean_router)
 app.include_router(analysis_router)
 app.include_router(chart_router)
+app.include_router(export_router)
+
 
 
 

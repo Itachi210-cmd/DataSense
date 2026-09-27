@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { DatasetSummary, ChartRecord } from "@/lib/types";
-import { fetchCharts, deleteChart, duplicateChart } from "@/lib/api";
+import { fetchCharts, deleteChart, duplicateChart, exportChartPng } from "@/lib/api";
 import ChartRenderer from "./ChartRenderer";
 import { 
   BarChart3, 
@@ -16,8 +16,10 @@ import {
   Plus, 
   AlertTriangle,
   RefreshCw,
-  Sparkles
+  Sparkles,
+  Download
 } from "lucide-react";
+
 
 interface SavedChartsListProps {
   summary: DatasetSummary;
@@ -65,7 +67,20 @@ export default function SavedChartsList({ summary, onEdit }: SavedChartsListProp
     }
   };
 
+  const handleExportPng = async (chart: ChartRecord) => {
+    if (chart.data_payload && !chart.data_payload.is_valid) {
+      alert(`Cannot export chart: ${chart.data_payload.warning || "Referenced columns no longer exist."}`);
+      return;
+    }
+    try {
+      await exportChartPng(summary.id, chart.id, chart.title);
+    } catch (err: any) {
+      alert("Failed to export chart PNG: " + err.message);
+    }
+  };
+
   const getChartIcon = (type: string) => {
+
     switch (type) {
       case "line": return LineChart;
       case "pie": return PieChart;
@@ -162,12 +177,26 @@ export default function SavedChartsList({ summary, onEdit }: SavedChartsListProp
                 {/* Actions */}
                 <div className="flex items-center gap-1 shrink-0">
                   <button
+                    onClick={() => handleExportPng(chart)}
+                    disabled={!isValid}
+                    className={`p-1.5 rounded-lg transition-colors ${
+                      isValid
+                        ? "text-slate-400 hover:text-emerald-400 hover:bg-slate-800"
+                        : "text-slate-600 cursor-not-allowed"
+                    }`}
+                    title={isValid ? "Export chart as PNG" : "Export blocked: referenced column missing"}
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                  </button>
+
+                  <button
                     onClick={() => handleDuplicate(chart.id)}
                     className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
                     title="Duplicate chart"
                   >
                     <Copy className="w-3.5 h-3.5" />
                   </button>
+
 
                   <button
                     onClick={() => handleDelete(chart.id, chart.title)}

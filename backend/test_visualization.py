@@ -122,10 +122,11 @@ def run_visualization_verification():
     assert ns_data["total_points"] == 1000
 
     # 2B: Bar chart aggregating column with natural nulls (Score has 9,213 natural nulls)
+    # Using 'Status' (0 nulls) as X-axis ensures dropped nulls strictly isolate the 9,213 nulls in 'Score'
     res_null_bar = client.post(f"/api/chart/{dataset_id}/preview", json={
-        "title": "Type vs Score (AVG)",
+        "title": "Status vs Score (AVG)",
         "type": "bar",
-        "x_column": "Type",
+        "x_column": "Status",
         "y_column": "Score",
         "aggregation": "avg"
     })
@@ -136,7 +137,7 @@ def run_visualization_verification():
     print(f"   Calculated Averages:       {nb_data['datasets'][0]['data']}")
     print(f"   Dropped Null Rows:         {nb_data['dropped_null_count']}")
     print(f"   Warning Returned:          '{nb_data['warning']}'")
-    assert nb_data["dropped_null_count"] == 9214
+    assert nb_data["dropped_null_count"] == 9213
 
     # 2C: Line Chart with real chronological dates and natural nulls
     # Extract real air dates from Aired column: 20,090 valid dates, 4,815 natural nulls

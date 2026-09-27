@@ -165,13 +165,145 @@ def run_tests():
     print("[PASS] Cell editing and dtype conversion verified on real dataset.")
 
     # -------------------------------------------------------------
-    # 5. SERVER RESTART / PERSISTENCE VERIFICATION
+    # 5. ADD COLUMN TEST: Real Before/After State
     # -------------------------------------------------------------
     print("\n" + "-" * 70)
-    print("TEST 5: Server Restart Persistence (Cleaned State Survives Server Restart)")
+    print("TEST 5: /api/clean/{id}/add-column (Add Column on Real Dataset)")
     print("-" * 70)
     
-    cleaned_rows_before_restart = drop_data['summary']['row_count']
+    summary_before_add = client.get(f"/api/dataset/{anime_id}").json()
+    cols_before_add = summary_before_add['column_count']
+    print(f"[BEFORE ADD COLUMN] Column Count: {cols_before_add}")
+    
+    add_res = client.post(f"/api/clean/{anime_id}/add-column", json={
+        "column_name": "Review_Status",
+        "default_value": "Pending",
+        "data_type": "Text"
+    })
+    assert add_res.status_code == 200, add_res.text
+    add_data = add_res.json()
+    cols_after_add = add_data['summary']['column_count']
+    print(f"[AFTER ADD COLUMN] Message: {add_data['message']}")
+    print(f"[AFTER ADD COLUMN] Column Count: {cols_after_add} (Was {cols_before_add})")
+    
+    # Verify new column appears in preview with default value
+    add_preview = client.get(f"/api/dataset/{anime_id}/preview?page=1&page_size=3").json()
+    sample_vals = [r.get("Review_Status") for r in add_preview["rows"]]
+    print(f"[AFTER ADD COLUMN] Sample Values in 'Review_Status': {sample_vals}")
+    assert cols_after_add == cols_before_add + 1
+    assert all(v == "Pending" for v in sample_vals)
+    print("[PASS] Add column verified with real before/after counts and default values.")
+
+    # -------------------------------------------------------------
+    # 6. RENAME COLUMN TEST: Real Column Rename & Data Integrity
+    # -------------------------------------------------------------
+    print("\n" + "-" * 70)
+    print("TEST 6: /api/clean/{id}/rename-column (Rename Column on Real Dataset)")
+    print("-" * 70)
+    
+    summary_before_rename = client.get(f"/api/dataset/{anime_id}").json()
+    col_names_before = [c['name'] for c in summary_before_rename['columns']]
+    print(f"[BEFORE RENAME] Columns include 'English name': {'English name' in col_names_before}")
+    assert "English name" in col_names_before
+    
+    # Check data value before rename
+    prev_before_rename = client.get(f"/api/dataset/{anime_id}/preview?page=1&page_size=1").json()
+    orig_val = prev_before_rename['rows'][0]['English name']
+    print(f"[BEFORE RENAME] Row #1 'English name': '{orig_val}'")
+    
+    rename_res = client.post(f"/api/clean/{anime_id}/rename-column", json={
+        "old_name": "English name",
+        "new_name": "Official_English_Title"
+    })
+    assert rename_res.status_code == 200, rename_res.text
+    rename_data = rename_res.json()
+    col_names_after = [c['name'] for c in rename_data['summary']['columns']]
+    print(f"[AFTER RENAME] Message: {rename_data['message']}")
+    print(f"[AFTER RENAME] Columns include 'English name': {'English name' in col_names_after}")
+    print(f"[AFTER RENAME] Columns include 'Official_English_Title': {'Official_English_Title' in col_names_after}")
+    
+    # Verify data under renamed column is unchanged
+    prev_after_rename = client.get(f"/api/dataset/{anime_id}/preview?page=1&page_size=1").json()
+    renamed_val = prev_after_rename['rows'][0]['Official_English_Title']
+    print(f"[AFTER RENAME] Row #1 'Official_English_Title': '{renamed_val}'")
+    
+    assert "English name" not in col_names_after
+    assert "Official_English_Title" in col_names_after
+    assert renamed_val == orig_val
+    print("[PASS] Rename column verified: column renamed and data values preserved.")
+
+    # -------------------------------------------------------------
+    # 7. DELETE ROW TEST: Real Row Removal & Index Shift
+    # -------------------------------------------------------------
+    print("\n" + "-" * 70)
+    print("TEST 7: /api/clean/{id}/delete-row (Delete Row on Real Dataset)")
+    print("-" * 70)
+    
+    summary_before_del_row = client.get(f"/api/dataset/{anime_id}").json()
+    rows_before_del = summary_before_del_row['row_count']
+    
+    # Preview rows 1 to 3 before deletion
+    prev_before_del_row = client.get(f"/api/dataset/{anime_id}/preview?page=1&page_size=3").json()
+    row_1_name_before = prev_before_del_row['rows'][0]['Name']
+    row_2_name_before = prev_before_del_row['rows'][1]['Name']
+    row_3_name_before = prev_before_del_row['rows'][2]['Name']
+    print(f"[BEFORE DELETE ROW] Total Rows: {rows_before_del}")
+    print(f"  Row #1: '{row_1_name_before}'")
+    print(f"  Row #2 (Target to delete): '{row_2_name_before}'")
+    print(f"  Row #3: '{row_3_name_before}'")
+    
+    # Delete row #2 (1-indexed)
+    del_row_res = client.post(f"/api/clean/{anime_id}/delete-row", json={"row_index": 2})
+    assert del_row_res.status_code == 200, del_row_res.text
+    del_row_data = del_row_res.json()
+    rows_after_del = del_row_data['summary']['row_count']
+    print(f"[AFTER DELETE ROW] Message: {del_row_data['message']}")
+    print(f"[AFTER DELETE ROW] New Total Rows: {rows_after_del} (Was {rows_before_del})")
+    
+    # Preview rows 1 to 2 after deletion
+    prev_after_del_row = client.get(f"/api/dataset/{anime_id}/preview?page=1&page_size=3").json()
+    row_1_name_after = prev_after_del_row['rows'][0]['Name']
+    row_2_name_after = prev_after_del_row['rows'][1]['Name']
+    print(f"  Row #1 After Delete: '{row_1_name_after}' (Remains unchanged)")
+    print(f"  Row #2 After Delete: '{row_2_name_after}' (Shifted from old Row #3)")
+    
+    assert rows_after_del == rows_before_del - 1
+    assert row_1_name_after == row_1_name_before
+    assert row_2_name_after == row_3_name_before
+    print("[PASS] Delete row verified: target row removed and adjacent rows shifted correctly.")
+
+    # -------------------------------------------------------------
+    # 8. DELETE COLUMN TEST: Real Column Removal
+    # -------------------------------------------------------------
+    print("\n" + "-" * 70)
+    print("TEST 8: /api/clean/{id}/delete-column (Delete Column on Real Dataset)")
+    print("-" * 70)
+    
+    summary_before_del_col = client.get(f"/api/dataset/{anime_id}").json()
+    cols_before_del = summary_before_del_col['column_count']
+    print(f"[BEFORE DELETE COLUMN] Column Count: {cols_before_del} (Includes 'Review_Status')")
+    assert any(c['name'] == 'Review_Status' for c in summary_before_del_col['columns'])
+    
+    del_col_res = client.post(f"/api/clean/{anime_id}/delete-column", json={"column_name": "Review_Status"})
+    assert del_col_res.status_code == 200, del_col_res.text
+    del_col_data = del_col_res.json()
+    cols_after_del = del_col_data['summary']['column_count']
+    print(f"[AFTER DELETE COLUMN] Message: {del_col_data['message']}")
+    print(f"[AFTER DELETE COLUMN] Column Count: {cols_after_del} (Was {cols_before_del})")
+    print(f"[AFTER DELETE COLUMN] 'Review_Status' Present: {any(c['name'] == 'Review_Status' for c in del_col_data['summary']['columns'])}")
+    
+    assert cols_after_del == cols_before_del - 1
+    assert not any(c['name'] == 'Review_Status' for c in del_col_data['summary']['columns'])
+    print("[PASS] Delete column verified: column successfully removed from dataset.")
+
+    # -------------------------------------------------------------
+    # 9. SERVER RESTART / PERSISTENCE VERIFICATION
+    # -------------------------------------------------------------
+    print("\n" + "-" * 70)
+    print("TEST 9: Server Restart Persistence (Cleaned State Survives Server Restart)")
+    print("-" * 70)
+    
+    cleaned_rows_before_restart = rows_after_del
     print(f"Current Cleaned State Rows in Memory: {cleaned_rows_before_restart}")
     print(f"Simulating Backend Server Crash / Restart: Wiping in-memory RAM caches...")
     session_store.clear_in_memory_cache()
@@ -191,13 +323,14 @@ def run_tests():
     
     assert reloaded_summary['row_count'] == cleaned_rows_before_restart, "Cleaned row count did not survive restart!"
     assert reloaded_name == "Cowboy Bebop (Remastered)", "Cell edit did not survive restart!"
+    assert any(c['name'] == 'Official_English_Title' for c in reloaded_summary['columns']), "Rename did not survive restart!"
     print("[PASS] Cleaned state 100% survives backend server restart via on-disk parquet snapshot.")
 
     # -------------------------------------------------------------
-    # 6. RESET TO RAW UPLOAD TEST
+    # 10. RESET TO RAW UPLOAD TEST
     # -------------------------------------------------------------
     print("\n" + "-" * 70)
-    print("TEST 6: /api/clean/{id}/reset (Revert to Original Raw Upload)")
+    print("TEST 10: /api/clean/{id}/reset (Revert to Original Raw Upload)")
     print("-" * 70)
     
     print(f"Current Cleaned Row Count: {reloaded_summary['row_count']}")
@@ -208,21 +341,23 @@ def run_tests():
     
     print(f"[AFTER RESET] Message: {reset_data['message']}")
     print(f"[AFTER RESET] Reverted Row Count: {reset_data['summary']['row_count']} (Original raw upload had 24905 rows)")
+    print(f"[AFTER RESET] Reverted Column Count: {reset_data['summary']['column_count']} (Original raw upload had 24 columns)")
     print(f"[AFTER RESET] Reverted Duplicate Count: {reset_data['summary']['duplicate_rows_count']}")
     
     assert reset_data['summary']['row_count'] == 24905
+    assert reset_data['summary']['column_count'] == 24
     
     # Verify cell edit reverted back to original
     reset_prev = client.get(f"/api/dataset/{anime_id}/preview?page=1&page_size=1").json()
     print(f"[AFTER RESET] Row #1 'Name' reverted to: '{reset_prev['rows'][0]['Name']}'")
     assert reset_prev['rows'][0]['Name'] == "Cowboy Bebop"
-    print("[PASS] Reset endpoint verified: accurately restores original 24,905 rows.")
+    print("[PASS] Reset endpoint verified: accurately restores original 24,905 rows and 24 columns.")
 
     # -------------------------------------------------------------
-    # 7. ATOMIC PARQUET WRITE VERIFICATION
+    # 11. ATOMIC PARQUET WRITE VERIFICATION
     # -------------------------------------------------------------
     print("\n" + "-" * 70)
-    print("TEST 7: Atomic Parquet Write Verification (Temp file + Rename)")
+    print("TEST 11: Atomic Parquet Write Verification (Temp file + Rename)")
     print("-" * 70)
     
     from app.services.session_store import STORAGE_DIR
@@ -238,7 +373,7 @@ def run_tests():
     print("[PASS] Atomic snapshot persistence verified on real dataset.")
 
     print("\n" + "=" * 70)
-    print(">>> ALL 7 CLEANING VERIFICATION ITEMS PASSED ON REAL ANIME DATASET! <<<")
+    print(">>> ALL 11 CLEANING VERIFICATION ITEMS PASSED ON REAL ANIME DATASET! <<<")
     print("=" * 70)
 
 if __name__ == "__main__":

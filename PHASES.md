@@ -43,11 +43,13 @@ Ship the **core flow** (Upload → Clean → Analyze → Visualize → Export) c
 - Bar, Line, Pie, Scatter chart types via Chart.js/Plotly
 - Chart edit/duplicate/delete
 
-## Phase 5 — Export
+## Phase 5 — Export ✅ (Verified with real anime-dataset-2023)
 
-- Export cleaned dataset (CSV/Excel)
-- Export analysis summary / pivot table
-- Export individual charts
+- [x] Export cleaned dataset (CSV/Excel) reflecting current ACTIVE state (not raw upload)
+- [x] Export analysis summary / groupby / pivot table (CSV + Excel, 0 regression)
+- [x] Export individual charts (PNG reflecting active config, block on invalid charts)
+- [x] Edge cases verified: empty dataset export, post-coercion null export, large 24,905-row dataset export without timeout
+
 
 ## Phase 6 — Polish & Deploy
 

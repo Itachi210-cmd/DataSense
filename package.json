@@ -4,12 +4,15 @@
   "private": true,
   "description": "DataSense — Web-Based Data Analysis Platform",
   "scripts": {
-    "dev": "npm --prefix frontend run dev",
-    "dev:frontend": "npm --prefix frontend run dev",
+    "dev": "concurrently -n \"BACKEND,FRONTEND\" -c \"blue.bold,cyan.bold\" --prefix \"[{name}]\" \"python backend/run.py\" \"npm --prefix frontend run dev\"",
     "dev:backend": "python backend/run.py",
+    "dev:frontend": "npm --prefix frontend run dev",
     "build": "npm --prefix frontend run build",
     "test:backend": "python backend/test_backend.py",
     "prisma:generate": "npm --prefix frontend run prisma:generate",
     "prisma:push": "npm --prefix frontend run prisma:push"
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.5"
   }
 }

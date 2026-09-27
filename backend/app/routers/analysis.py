@@ -97,8 +97,12 @@ async def export_groupby_csv(dataset_id: str, req: GroupByRequest):
             aggregation=req.aggregation,
         )
         res_df = pd.DataFrame(result["rows"])
+        for col in req.group_by:
+            if col in res_df.columns:
+                res_df[col] = res_df[col].fillna("Unknown").replace({"": "Unknown"})
         buffer = io.StringIO()
         res_df.to_csv(buffer, index=False)
+
         csv_bytes = buffer.getvalue().encode("utf-8")
 
         return Response(

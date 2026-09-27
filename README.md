@@ -52,27 +52,44 @@
 - Node.js 18+ and npm
 - Python 3.9+ with `pip`
 
-### 2. Backend Setup
-```bash
-cd backend
-pip install -r requirements.txt
-python run.py
-```
-The FastAPI backend runs on `http://localhost:8000` (API Docs available at `http://localhost:8000/docs`).
+### 2. Quick Start (Unified Single Command)
+Install dependencies once at the root and start both servers together:
 
-### 3. Frontend Setup
 ```bash
-cd frontend
+# 1. Install root dependencies (concurrently) & frontend packages
 npm install
-npx prisma db push
+cd frontend && npm install && cd ..
+
+# 2. Install backend Python dependencies
+cd backend && pip install -r requirements.txt && cd ..
+
+# 3. Initialize SQLite database schema
+npm run prisma:push
+
+# 4. Start both FastAPI Backend & Next.js Frontend concurrently
 npm run dev
 ```
-The Next.js frontend runs on `http://localhost:3000`.
+
+This single command launches both services with labeled, color-coded terminal output:
+- `[BACKEND]` (blue): FastAPI running on `http://localhost:8000` with hot-reload (API docs at `http://localhost:8000/docs`).
+- `[FRONTEND]` (cyan): Next.js App Router running on `http://localhost:3000`.
+
+### 3. Running Services Individually (Optional)
+If you need to run either service separately in dedicated terminals:
+```bash
+# Run only the FastAPI backend with auto-reload
+npm run dev:backend
+
+# Run only the Next.js frontend
+npm run dev:frontend
+```
 
 ### 4. Running Backend Tests
 ```bash
-cd backend
-python test_backend.py
+python backend/test_backend.py
+python backend/test_cleaning.py
+python backend/test_analysis.py
+python backend/test_visualization.py
 ```
 
 ---

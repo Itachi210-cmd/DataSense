@@ -183,3 +183,28 @@ async def delete_chart(dataset_id: str, chart_id: str):
     if not deleted:
         raise HTTPException(status_code=404, detail=f"Chart '{chart_id}' not found.")
     return {"success": True, "message": f"Chart '{chart_id}' deleted successfully."}
+
+
+@router.get("/{dataset_id}/{chart_id}/export-png")
+async def export_chart_png(dataset_id: str, chart_id: str):
+    """Export chart to high-resolution PNG file reflecting current configuration. Blocks on invalid charts."""
+    df = _get_active_dataset(dataset_id)
+    chart = session_store.get_chart(dataset_id, chart_id)
+    if not chart:
+        raise HTTPException(status_code=404, detail=f"Chart '{chart_id}' not found.")
+
+    try:
+        from fastapi import Response
+        import re
+        png_bytes = data_engine.export_chart_png(df, chart.config)
+        clean_title = re.sub(r'[^a-zA-Z0-9_\-\. ]', '_', chart.title or f"chart_{chart_id}").strip()
+        return Response(
+            content=png_bytes,
+            media_type="image/png",
+            headers={"Content-Disposition": f'attachment; filename="{clean_title}.png"'},
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"Chart PNG export failed: {str(e)}")
+

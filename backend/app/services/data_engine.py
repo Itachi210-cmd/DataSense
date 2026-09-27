@@ -832,7 +832,7 @@ class DataEngine:
             for col in grouped.columns:
                 val = row[col]
                 if pd.isna(val):
-                    item[col] = None
+                    item[col] = "Unknown" if col in group_by_cols else None
                 elif isinstance(val, (np.floating, float)):
                     item[col] = round(float(val), 4) if not val.is_integer() else int(val)
                 elif isinstance(val, (np.integer, int)):
@@ -840,6 +840,7 @@ class DataEngine:
                 else:
                     item[col] = str(val)
             rows.append(item)
+
 
         return {
             "group_by": group_by_cols,
@@ -1077,7 +1078,7 @@ class DataEngine:
         else:
             # Line chart: sort chronologically for dates or sequentially for numbers/text
             try:
-                dt_parsed = pd.to_datetime(grouped["x"], errors="coerce")
+                dt_parsed = pd.to_datetime(grouped["x"], errors="coerce", format="mixed")
                 if dt_parsed.notna().sum() >= len(grouped) * 0.7:
                     grouped["_sort_key"] = dt_parsed
                     grouped = grouped.sort_values(by="_sort_key", ascending=True).drop(columns=["_sort_key"]).reset_index(drop=True)
@@ -1130,9 +1131,146 @@ class DataEngine:
             error_message=None,
         )
 
+    def export_dataframe(self, df: pd.DataFrame, file_format: str = "csv") -> Tuple[bytes, str, str]:
+        """Export DataFrame as CSV or Excel byte stream with media type and file extension."""
+        fmt = (file_format or "csv").lower().strip()
+        if fmt in ("excel", "xlsx", "xls"):
+            buf = io.BytesIO()
+            df.to_excel(buf, index=False, engine="openpyxl")
+            return (
+                buf.getvalue(),
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                "xlsx",
+            )
+        else:
+            buf = io.StringIO()
+            df.to_csv(buf, index=False)
+            return (
+                buf.getvalue().encode("utf-8"),
+                "text/csv; charset=utf-8",
+                "csv",
+            )
+
+    def export_stats_summary(self, df: pd.DataFrame, column: Optional[str] = None, file_format: str = "csv") -> Tuple[bytes, str, str]:
+        """Export summary statistics for a specific column or all numeric columns."""
+        if column:
+            if column not in df.columns:
+                raise ValueError(f"Column '{column}' not found in dataset.")
+            res = self.calculate_stats(df, column)
+            stats_dict = res.get("stats", {})
+            stats_rows = []
+            for metric, val in stats_dict.items():
+                stats_rows.append({
+                    "Column": column,
+                    "Metric": metric.upper(),
+                    "Value": val,
+                    "Rows_Analyzed": res.get("non_null_count", 0),
+                    "Null_Rows_Excluded": res.get("null_count", 0),
+                })
+            summary_df = pd.DataFrame(stats_rows)
+        else:
+            numeric_cols = df.select_dtypes(include=[np.number]).columns.tolist()
+            if not numeric_cols:
+                summary_rows = []
+                for c in df.columns:
+                    summary_rows.append({
+                        "Column": c,
+                        "Type": str(df[c].dtype),
+                        "Total_Count": len(df),
+                        "Null_Count": int(df[c].isna().sum()),
+                        "Unique_Count": int(df[c].nunique()),
+                    })
+                summary_df = pd.DataFrame(summary_rows)
+            else:
+                desc = df[numeric_cols].describe().T.reset_index()
+                desc.rename(columns={"index": "Column"}, inplace=True)
+                summary_df = desc
+
+        return self.export_dataframe(summary_df, file_format)
+
+
+    def export_chart_png(self, df: pd.DataFrame, config: ChartConfig) -> bytes:
+        """Render chart reflecting current config to high-resolution PNG bytes. Block/raise on invalid charts."""
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+
+        payload = self.generate_chart_data(df, config)
+        if not payload.is_valid:
+            error_reason = payload.error_message or payload.warning or f"Missing required columns {payload.missing_columns}"
+            raise ValueError(f"Cannot export invalid chart: {error_reason}")
+
+        fig, ax = plt.subplots(figsize=(10, 5.5), dpi=150)
+        fig.patch.set_facecolor("#0b0f19")
+        ax.set_facecolor("#111827")
+        ax.tick_params(colors="#94a3b8", labelsize=9)
+        for spine in ax.spines.values():
+            spine.set_color("#1f2937")
+
+        chart_type = (config.type or "bar").lower()
+
+        if chart_type == "bar":
+            x_pos = range(len(payload.labels))
+            vals = payload.datasets[0]["data"] if payload.datasets else []
+            ax.bar(x_pos, vals, color="#6366f1", edgecolor="#818cf8", alpha=0.9, width=0.6)
+            ax.set_xticks(x_pos)
+            rotation = 35 if len(payload.labels) > 4 else 0
+            ha = "right" if rotation > 0 else "center"
+            ax.set_xticklabels(payload.labels, rotation=rotation, ha=ha, color="#94a3b8")
+            if config.show_grid:
+                ax.grid(color="#1f2937", linestyle="--", alpha=0.5, axis="y")
+
+        elif chart_type == "line":
+            x_pos = range(len(payload.labels))
+            vals = payload.datasets[0]["data"] if payload.datasets else []
+            ax.plot(x_pos, vals, color="#818cf8", marker="o", linewidth=2.2, markersize=5)
+            ax.set_xticks(x_pos)
+            rotation = 35 if len(payload.labels) > 4 else 0
+            ha = "right" if rotation > 0 else "center"
+            ax.set_xticklabels(payload.labels, rotation=rotation, ha=ha, color="#94a3b8")
+            if config.show_grid:
+                ax.grid(color="#1f2937", linestyle="--", alpha=0.5)
+
+        elif chart_type == "pie":
+            palette = ["#6366f1", "#8b5cf6", "#3b82f6", "#06b6d4", "#10b981", "#f59e0b", "#f97316", "#ef4444", "#64748b"]
+            vals = payload.datasets[0]["data"] if payload.datasets else []
+            colors = [palette[i % len(palette)] for i in range(len(payload.labels))]
+            wedges, texts, autotexts = ax.pie(
+                vals,
+                labels=payload.labels,
+                colors=colors,
+                autopct="%1.1f%%",
+                startangle=140,
+                textprops={"color": "#e2e8f0", "fontsize": 8},
+            )
+            for at in autotexts:
+                at.set_color("#ffffff")
+                at.set_fontsize(8)
+            ax.axis("equal")
+
+        elif chart_type == "scatter":
+            points = payload.datasets[0]["data"] if payload.datasets else []
+            xs = [p["x"] for p in points]
+            ys = [p["y"] for p in points]
+            ax.scatter(xs, ys, color="#6366f1", alpha=0.6, edgecolors="#a5b4fc", s=25)
+            ax.set_xlabel(config.x_column, color="#cbd5e1", fontsize=10)
+            ax.set_ylabel(config.y_column or "Y", color="#cbd5e1", fontsize=10)
+            if config.show_grid:
+                ax.grid(color="#1f2937", linestyle="--", alpha=0.5)
+
+        title = config.title or f"{config.x_column} Chart"
+        ax.set_title(title, color="#f8fafc", fontsize=13, fontweight="bold", pad=15)
+
+        buf = io.BytesIO()
+        plt.tight_layout()
+        fig.savefig(buf, format="png", bbox_inches="tight", facecolor=fig.get_facecolor(), edgecolor="none")
+        plt.close(fig)
+        return buf.getvalue()
+
 
 # Singleton instance
 
 data_engine = DataEngine()
+
 
 
