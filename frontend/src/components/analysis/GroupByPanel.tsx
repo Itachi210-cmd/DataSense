@@ -84,9 +84,9 @@ export default function GroupByPanel({ summary }: GroupByPanelProps) {
   return (
     <div className="space-y-6">
       {/* Configuration Builder */}
-      <div className="p-5 rounded-xl bg-slate-900/60 border border-slate-800/80 backdrop-blur-sm space-y-4">
+      <div className="p-5 rounded-xl bg-card border border-border backdrop-blur-sm space-y-4">
         <div>
-          <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider block mb-2">
+          <label className="text-xs font-semibold text-foreground uppercase tracking-wider block mb-2">
             1. Group By Dimensions (Select 1 or more columns)
           </label>
           <div className="flex flex-wrap gap-1.5">
@@ -99,14 +99,14 @@ export default function GroupByPanel({ summary }: GroupByPanelProps) {
                   onClick={() => toggleGroupCol(col.name)}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
                     isSelected
-                      ? "bg-indigo-600 text-white shadow-sm shadow-indigo-600/30"
-                      : "bg-slate-950 text-slate-400 hover:text-slate-200 border border-slate-800"
+                      ? "bg-[#6B2BEA] text-white shadow-sm shadow-indigo-600/30"
+                      : "bg-background text-muted-foreground hover:text-foreground border border-border"
                   }`}
                 >
-                  {isSelected ? <Check className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5 text-slate-500" />}
+                  {isSelected ? <Check className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5 text-muted-foreground" />}
                   <span>{col.name}</span>
                   <span className={`text-[10px] px-1 py-0.2 rounded font-mono ${
-                    col.data_type === "Number" ? "text-blue-300" : "text-slate-400"
+                    col.data_type === "Number" ? "text-blue-300" : "text-muted-foreground"
                   }`}>
                     {col.data_type}
                   </span>
@@ -116,16 +116,16 @@ export default function GroupByPanel({ summary }: GroupByPanelProps) {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 pt-2 border-t border-slate-800/60 items-end">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 pt-2 border-t border-border items-end">
           {/* Value Column */}
           <div className="md:col-span-5 space-y-1.5">
-            <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider">
+            <label className="text-xs font-semibold text-foreground uppercase tracking-wider">
               2. Target Value Column
             </label>
             <select
               value={selectedValueCol}
               onChange={(e) => setSelectedValueCol(e.target.value)}
-              className="w-full bg-slate-950 border border-slate-700/80 rounded-lg px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-indigo-500"
+              className="w-full bg-background border border-border rounded-lg px-3 py-2 text-xs text-foreground focus:outline-none focus:border-[#6B2BEA]/40"
             >
               <optgroup label="Numeric Columns">
                 {numericColumns.map((col) => (
@@ -148,7 +148,7 @@ export default function GroupByPanel({ summary }: GroupByPanelProps) {
 
           {/* Aggregation Function */}
           <div className="md:col-span-4 space-y-1.5">
-            <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider">
+            <label className="text-xs font-semibold text-foreground uppercase tracking-wider">
               3. Aggregation Function
             </label>
             <div className="grid grid-cols-3 gap-1">
@@ -159,8 +159,8 @@ export default function GroupByPanel({ summary }: GroupByPanelProps) {
                   onClick={() => setAggregation(agg)}
                   className={`py-1.5 px-2 rounded-lg text-xs font-bold uppercase transition-all ${
                     aggregation === agg
-                      ? "bg-indigo-600 text-white shadow-sm"
-                      : "bg-slate-950 text-slate-400 hover:text-slate-200 border border-slate-800"
+                      ? "bg-[#6B2BEA] text-white shadow-sm"
+                      : "bg-background text-muted-foreground hover:text-foreground border border-border"
                   }`}
                 >
                   {agg}
@@ -211,13 +211,13 @@ export default function GroupByPanel({ summary }: GroupByPanelProps) {
         <div className="space-y-3">
           <div className="flex items-center justify-between flex-wrap gap-2">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+              <span className="text-xs font-semibold uppercase tracking-wider text-foreground">
                 Aggregated Results
               </span>
-              <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-300 border border-indigo-500/20">
+              <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-[#6B2BEA]/10 text-[#6B2BEA] border border-[#6B2BEA]/40">
                 {result.total_groups.toLocaleString()} total groups
               </span>
-              <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300">
+              <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-muted text-foreground">
                 {result.rows.length} rows displayed
               </span>
             </div>
@@ -225,7 +225,7 @@ export default function GroupByPanel({ summary }: GroupByPanelProps) {
             <button
               onClick={handleExport}
               disabled={exporting}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-muted hover:bg-accent text-foreground text-xs font-medium border border-border transition-colors"
             >
               <Download className={`w-3.5 h-3.5 text-emerald-400 ${exporting ? "animate-bounce" : ""}`} />
               <span>Export CSV</span>
@@ -233,13 +233,13 @@ export default function GroupByPanel({ summary }: GroupByPanelProps) {
           </div>
 
           {/* Grid Table */}
-          <div className="overflow-x-auto rounded-xl border border-slate-800/80 bg-slate-950/60 max-h-[500px]">
+          <div className="overflow-x-auto rounded-xl border border-border bg-background max-h-[500px]">
             <table className="w-full text-left text-xs border-collapse">
-              <thead className="bg-slate-900/80 text-slate-400 sticky top-0 z-10 backdrop-blur-sm">
+              <thead className="bg-card text-muted-foreground sticky top-0 z-10 backdrop-blur-sm">
                 <tr>
-                  <th className="py-2.5 px-3 font-semibold border-b border-slate-800 w-12 text-center">#</th>
+                  <th className="py-2.5 px-3 font-semibold border-b border-border w-12 text-center">#</th>
                   {result.columns.map((col) => (
-                    <th key={col} className="py-2.5 px-3 font-semibold border-b border-slate-800">
+                    <th key={col} className="py-2.5 px-3 font-semibold border-b border-border">
                       {col}
                     </th>
                   ))}
@@ -249,8 +249,8 @@ export default function GroupByPanel({ summary }: GroupByPanelProps) {
                 {result.rows.map((row, idx) => {
                   const aggColName = result.columns[result.columns.length - 1];
                   return (
-                    <tr key={idx} className="hover:bg-slate-900/40 transition-colors">
-                      <td className="py-2 px-3 text-slate-500 text-center text-[11px]">{idx + 1}</td>
+                    <tr key={idx} className="hover:bg-card transition-colors">
+                      <td className="py-2 px-3 text-muted-foreground text-center text-[11px]">{idx + 1}</td>
                       {result.columns.map((col) => {
                         const isAggCol = col === aggColName;
                         const val = row[col];
@@ -258,7 +258,7 @@ export default function GroupByPanel({ summary }: GroupByPanelProps) {
                           <td
                             key={col}
                             className={`py-2 px-3 truncate max-w-xs ${
-                              isAggCol ? "font-bold text-indigo-300" : "text-slate-200"
+                              isAggCol ? "font-bold text-[#6B2BEA]" : "text-foreground"
                             }`}
                           >
                             {val !== null && val !== undefined

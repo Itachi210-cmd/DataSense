@@ -100,7 +100,7 @@ export default function RecentDatasets() {
         <div className="flex items-center gap-2">
           <Database className="w-4 h-4 text-indigo-400" />
           <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-300">
-            Recent Datasets (Persisted in SQLite)
+            Recent Datasets
           </h3>
         </div>
         <button

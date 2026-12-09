@@ -39,23 +39,23 @@ export default function DataTypePanel({ summary, onSuccess }: DataTypePanelProps
   };
 
   return (
-    <div className="space-y-4 p-4 rounded-xl bg-slate-900/60 border border-slate-800">
+    <div className="space-y-4 p-4 rounded-xl bg-card border border-border">
       <div>
-        <h3 className="text-sm font-semibold text-slate-100 flex items-center gap-2">
+        <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
           <Binary className="w-4 h-4 text-purple-400" />
           <span>Convert Column Data Types</span>
         </h3>
-        <p className="text-xs text-slate-400">Cast column format to ensure proper statistics and visualization</p>
+        <p className="text-xs text-muted-foreground">Cast column format to ensure proper statistics and visualization</p>
       </div>
 
-      <form onSubmit={handleConvert} className="p-4 rounded-xl bg-slate-950/70 border border-slate-800 space-y-4">
+      <form onSubmit={handleConvert} className="p-4 rounded-xl bg-background border border-border space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="text-[11px] font-semibold text-slate-400 uppercase block mb-1">Select Column</label>
+            <label className="text-[11px] font-semibold text-muted-foreground uppercase block mb-1">Select Column</label>
             <select
               value={selectedCol}
               onChange={(e) => setSelectedCol(e.target.value)}
-              className="w-full bg-slate-900 border border-slate-700/80 rounded px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
+              className="w-full bg-card border border-border rounded px-2.5 py-1.5 text-xs text-foreground focus:outline-none focus:border-[#6B2BEA]/40"
             >
               {summary.columns.map((c) => (
                 <option key={c.index} value={c.name}>
@@ -64,14 +64,14 @@ export default function DataTypePanel({ summary, onSuccess }: DataTypePanelProps
               ))}
             </select>
             {currentCol && (
-              <span className="text-[10px] text-slate-500 mt-1 block">
-                Current native dtype: <code className="text-slate-400">{currentCol.original_dtype}</code>
+              <span className="text-[10px] text-muted-foreground mt-1 block">
+                Current native dtype: <code className="text-muted-foreground">{currentCol.original_dtype}</code>
               </span>
             )}
           </div>
 
           <div>
-            <label className="text-[11px] font-semibold text-slate-400 uppercase block mb-1">Target Data Type</label>
+            <label className="text-[11px] font-semibold text-muted-foreground uppercase block mb-1">Target Data Type</label>
             <div className="grid grid-cols-2 gap-2">
               {[
                 { type: "Text", icon: Type, color: "text-blue-400" },
@@ -88,8 +88,8 @@ export default function DataTypePanel({ summary, onSuccess }: DataTypePanelProps
                     onClick={() => setTargetType(item.type as DataType)}
                     className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-semibold transition-all ${
                       isSelected
-                        ? "bg-indigo-600/20 border-indigo-500 text-white shadow-sm"
-                        : "bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-200"
+                        ? "bg-[#6B2BEA]/15 border-[#6B2BEA]/40 text-foreground shadow-sm"
+                        : "bg-card border-border text-muted-foreground hover:text-foreground"
                     }`}
                   >
                     <Icon className={`w-3.5 h-3.5 ${item.color}`} />
@@ -112,7 +112,7 @@ export default function DataTypePanel({ summary, onSuccess }: DataTypePanelProps
           <button
             type="submit"
             disabled={isSubmitting}
-            className="px-4 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-xs font-semibold shadow-md flex items-center gap-1.5 transition-all"
+            className="px-4 py-1.5 rounded-lg bg-[#6B2BEA] hover:bg-[#6B2BEA] disabled:opacity-50 text-white text-xs font-semibold shadow-md flex items-center gap-1.5 transition-all"
           >
             {isSubmitting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
             <span>Convert Column to {targetType}</span>

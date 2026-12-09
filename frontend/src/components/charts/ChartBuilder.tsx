@@ -35,7 +35,7 @@ const CHART_TYPES = [
 ];
 
 const COLOR_PALETTES = [
-  { id: "indigo", label: "Indigo", color: "bg-indigo-500" },
+  { id: "indigo", label: "Indigo", color: "bg-[#6B2BEA]" },
   { id: "emerald", label: "Emerald", color: "bg-emerald-500" },
   { id: "cyan", label: "Cyan", color: "bg-cyan-500" },
   { id: "purple", label: "Purple", color: "bg-purple-500" },
@@ -176,9 +176,9 @@ export default function ChartBuilder({ summary, initialChart, onSaved }: ChartBu
       {/* Configuration Column (Left) */}
       <div className="lg:col-span-5 space-y-5">
         {/* Step 1: Chart Type */}
-        <div className="p-4 rounded-xl bg-slate-900/60 border border-slate-800/80 space-y-3">
-          <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider flex items-center gap-2">
-            <span className="w-5 h-5 rounded-full bg-indigo-500/20 text-indigo-400 flex items-center justify-center text-[10px]">1</span>
+        <div className="p-4 rounded-xl bg-card border border-border space-y-3">
+          <label className="text-xs font-semibold text-foreground uppercase tracking-wider flex items-center gap-2">
+            <span className="w-5 h-5 rounded-full bg-[#6B2BEA]/20 text-[#6B2BEA] flex items-center justify-center text-[10px]">1</span>
             <span>Select Chart Type</span>
           </label>
           <div className="grid grid-cols-2 gap-2">
@@ -197,17 +197,17 @@ export default function ChartBuilder({ summary, initialChart, onSaved }: ChartBu
                   }}
                   className={`p-3 rounded-xl text-left border transition-all flex flex-col justify-between ${
                     isSelected
-                      ? "bg-indigo-600/15 border-indigo-500/50 text-white shadow-sm shadow-indigo-600/20"
-                      : "bg-slate-950/60 border-slate-800/80 text-slate-400 hover:text-slate-200 hover:bg-slate-900/60"
+                      ? "bg-[#6B2BEA]/15 border-[#6B2BEA]/40 text-foreground shadow-sm"
+                      : "bg-background border-border text-muted-foreground hover:text-foreground hover:bg-card"
                   }`}
                 >
                   <div className="flex items-center justify-between mb-1.5">
-                    <Icon className={`w-5 h-5 ${isSelected ? "text-indigo-400" : "text-slate-500"}`} />
+                    <Icon className={`w-5 h-5 ${isSelected ? "text-[#6B2BEA]" : "text-muted-foreground"}`} />
                     {isSelected && <span className="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-pulse" />}
                   </div>
                   <div>
-                    <p className="text-xs font-bold text-slate-200">{t.label}</p>
-                    <p className="text-[10px] text-slate-500 line-clamp-1">{t.desc}</p>
+                    <p className="text-xs font-bold text-foreground">{t.label}</p>
+                    <p className="text-[10px] text-muted-foreground line-clamp-1">{t.desc}</p>
                   </div>
                 </button>
               );
@@ -216,21 +216,21 @@ export default function ChartBuilder({ summary, initialChart, onSaved }: ChartBu
         </div>
 
         {/* Step 2: Data Mapping */}
-        <div className="p-4 rounded-xl bg-slate-900/60 border border-slate-800/80 space-y-4">
-          <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider flex items-center gap-2">
-            <span className="w-5 h-5 rounded-full bg-indigo-500/20 text-indigo-400 flex items-center justify-center text-[10px]">2</span>
+        <div className="p-4 rounded-xl bg-card border border-border space-y-4">
+          <label className="text-xs font-semibold text-foreground uppercase tracking-wider flex items-center gap-2">
+            <span className="w-5 h-5 rounded-full bg-[#6B2BEA]/20 text-[#6B2BEA] flex items-center justify-center text-[10px]">2</span>
             <span>Map Data Dimensions</span>
           </label>
 
           {/* X Axis */}
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-slate-400 flex items-center justify-between">
+            <label className="text-xs font-medium text-muted-foreground flex items-center justify-between">
               <span>{chartType === "scatter" ? "X-Axis (Continuous Numeric)" : "Category / X-Axis"}</span>
             </label>
             <select
               value={xColumn}
               onChange={(e) => setXColumn(e.target.value)}
-              className="w-full bg-slate-950 border border-slate-700/80 rounded-lg px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-indigo-500"
+              className="w-full bg-background border border-border rounded-lg px-3 py-2 text-xs text-foreground focus:outline-none focus:border-[#6B2BEA]/40"
             >
               {chartType === "scatter" ? (
                 <optgroup label="Numeric Columns Only">
@@ -258,13 +258,13 @@ export default function ChartBuilder({ summary, initialChart, onSaved }: ChartBu
           {/* Y Axis (if applicable) */}
           {(chartType !== "pie" || aggregation !== "count") && (
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-slate-400 flex items-center justify-between">
+              <label className="text-xs font-medium text-muted-foreground flex items-center justify-between">
                 <span>{chartType === "scatter" ? "Y-Axis (Continuous Numeric)" : "Metric / Y-Axis"}</span>
               </label>
               <select
                 value={yColumn}
                 onChange={(e) => setYColumn(e.target.value)}
-                className="w-full bg-slate-950 border border-slate-700/80 rounded-lg px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-indigo-500"
+                className="w-full bg-background border border-border rounded-lg px-3 py-2 text-xs text-foreground focus:outline-none focus:border-[#6B2BEA]/40"
               >
                 <optgroup label="Numeric Columns (Required for Metric)">
                   {numericColumns.map((c) => (
@@ -285,7 +285,7 @@ export default function ChartBuilder({ summary, initialChart, onSaved }: ChartBu
           {/* Aggregation (Not for scatter) */}
           {chartType !== "scatter" && (
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-slate-400">Aggregation Method</label>
+              <label className="text-xs font-medium text-muted-foreground">Aggregation Method</label>
               <div className="grid grid-cols-5 gap-1">
                 {(["sum", "avg", "count", "min", "max"] as const).map((agg) => (
                   <button
@@ -294,8 +294,8 @@ export default function ChartBuilder({ summary, initialChart, onSaved }: ChartBu
                     onClick={() => setAggregation(agg)}
                     className={`py-1.5 rounded-lg text-xs font-bold uppercase transition-all ${
                       aggregation === agg
-                        ? "bg-indigo-600 text-white shadow-sm"
-                        : "bg-slate-950 text-slate-400 hover:text-slate-200 border border-slate-800"
+                        ? "bg-[#6B2BEA] text-white shadow-sm"
+                        : "bg-background text-muted-foreground hover:text-foreground border border-border"
                     }`}
                   >
                     {agg}
@@ -307,27 +307,27 @@ export default function ChartBuilder({ summary, initialChart, onSaved }: ChartBu
         </div>
 
         {/* Step 3: Configure Appearance */}
-        <div className="p-4 rounded-xl bg-slate-900/60 border border-slate-800/80 space-y-4">
-          <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider flex items-center gap-2">
-            <span className="w-5 h-5 rounded-full bg-indigo-500/20 text-indigo-400 flex items-center justify-center text-[10px]">3</span>
+        <div className="p-4 rounded-xl bg-card border border-border space-y-4">
+          <label className="text-xs font-semibold text-foreground uppercase tracking-wider flex items-center gap-2">
+            <span className="w-5 h-5 rounded-full bg-[#6B2BEA]/20 text-[#6B2BEA] flex items-center justify-center text-[10px]">3</span>
             <span>Appearance & Tuning</span>
           </label>
 
           {/* Title */}
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-slate-400">Chart Title</label>
+            <label className="text-xs font-medium text-muted-foreground">Chart Title</label>
             <input
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="w-full bg-slate-950 border border-slate-700/80 rounded-lg px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-indigo-500"
+              className="w-full bg-background border border-border rounded-lg px-3 py-2 text-xs text-foreground focus:outline-none focus:border-[#6B2BEA]/40"
               placeholder="e.g. Total Revenue by Product Line"
             />
           </div>
 
           {/* Color Palette */}
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-slate-400 flex items-center gap-1.5">
+            <label className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
               <Palette className="w-3.5 h-3.5" />
               <span>Theme Palette</span>
             </label>
@@ -348,16 +348,16 @@ export default function ChartBuilder({ summary, initialChart, onSaved }: ChartBu
 
           {/* High Cardinality Safeguard */}
           {chartType !== "scatter" && (
-            <div className="grid grid-cols-2 gap-3 pt-2 border-t border-slate-800/60">
+            <div className="grid grid-cols-2 gap-3 pt-2 border-t border-border">
               <div className="space-y-1">
-                <label className="text-[11px] font-medium text-slate-400">Max Categories</label>
+                <label className="text-[11px] font-medium text-muted-foreground">Max Categories</label>
                 <input
                   type="number"
                   min={3}
                   max={50}
                   value={maxCategories}
                   onChange={(e) => setMaxCategories(Number(e.target.value))}
-                  className="w-full bg-slate-950 border border-slate-700/80 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 font-mono focus:outline-none focus:border-indigo-500"
+                  className="w-full bg-background border border-border rounded-lg px-2.5 py-1.5 text-xs text-foreground font-mono focus:outline-none focus:border-[#6B2BEA]/40"
                 />
               </div>
               <div className="flex items-center gap-2 pt-4">
@@ -366,9 +366,9 @@ export default function ChartBuilder({ summary, initialChart, onSaved }: ChartBu
                   id="includeOther"
                   checked={includeOther}
                   onChange={(e) => setIncludeOther(e.target.checked)}
-                  className="rounded border-slate-700 bg-slate-950 text-indigo-600 focus:ring-indigo-500"
+                  className="rounded border-border bg-background text-indigo-600 focus:ring-indigo-500"
                 />
-                <label htmlFor="includeOther" className="text-xs text-slate-300 select-none cursor-pointer">
+                <label htmlFor="includeOther" className="text-xs text-foreground select-none cursor-pointer">
                   Group in "Other"
                 </label>
               </div>
@@ -380,11 +380,11 @@ export default function ChartBuilder({ summary, initialChart, onSaved }: ChartBu
       {/* Preview Column (Right) */}
       <div className="lg:col-span-7 space-y-4">
         {/* Live Preview Canvas Container */}
-        <div className="p-5 rounded-2xl bg-slate-950/80 border border-slate-800/80 shadow-2xl space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-800/80">
+        <div className="p-5 rounded-2xl bg-background border border-border shadow-2xl space-y-4">
+          <div className="flex items-center justify-between pb-3 border-b border-border">
             <div>
-              <h3 className="text-base font-bold text-white tracking-tight">{title}</h3>
-              <p className="text-[11px] text-slate-400">
+              <h3 className="text-base font-bold text-foreground tracking-tight">{title}</h3>
+              <p className="text-[11px] text-muted-foreground">
                 {chartType.toUpperCase()} • {chartType === "scatter" ? `${yColumn} vs ${xColumn}` : `${xColumn} (${aggregation.toUpperCase()})`}
               </p>
             </div>
@@ -428,7 +428,7 @@ export default function ChartBuilder({ summary, initialChart, onSaved }: ChartBu
             {previewPayload ? (
               <ChartRenderer config={activeConfig} payload={previewPayload} height={380} />
             ) : (
-              <div className="h-[380px] flex items-center justify-center text-slate-500 text-xs">
+              <div className="h-[380px] flex items-center justify-center text-muted-foreground text-xs">
                 Generating visualization...
               </div>
             )}
@@ -436,8 +436,8 @@ export default function ChartBuilder({ summary, initialChart, onSaved }: ChartBu
 
           {/* Metrics summary bar */}
           {previewPayload && (
-            <div className="pt-3 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400 font-mono">
-              <span>Points Plotted: <strong className="text-slate-200">{previewPayload.total_points}</strong></span>
+            <div className="pt-3 border-t border-border flex items-center justify-between text-[11px] text-muted-foreground font-mono">
+              <span>Points Plotted: <strong className="text-foreground">{previewPayload.total_points}</strong></span>
               {previewPayload.dropped_null_count > 0 && (
                 <span className="text-amber-400">
                   Nulls Excluded: {previewPayload.dropped_null_count}

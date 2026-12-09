@@ -4,23 +4,25 @@ import React, { useState } from "react";
 import { DatasetSummary } from "@/lib/types";
 import { resetDataset } from "@/lib/api";
 import { useDataset } from "@/lib/store";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import FilterPanel from "./FilterPanel";
 import SortPanel from "./SortPanel";
 import MissingPanel from "./MissingPanel";
 import DuplicatePanel from "./DuplicatePanel";
 import EditDataPanel from "./EditDataPanel";
 import DataTypePanel from "./DataTypePanel";
-import { 
-  Filter, 
-  ArrowUpDown, 
-  FileQuestion, 
-  CopyCheck, 
-  FileEdit, 
-  Binary, 
-  RotateCcw, 
-  CheckCircle2, 
+import {
+  Filter,
+  ArrowUpDown,
+  FileQuestion,
+  CopyCheck,
+  FileEdit,
+  Binary,
+  RotateCcw,
+  CheckCircle2,
   X,
-  Sparkles
 } from "lucide-react";
 
 interface CleaningTabsProps {
@@ -29,7 +31,11 @@ interface CleaningTabsProps {
   onClose?: () => void;
 }
 
-export default function CleaningTabs({ summary, initialTab = "filter", onClose }: CleaningTabsProps) {
+export default function CleaningTabs({
+  summary,
+  initialTab = "filter",
+  onClose,
+}: CleaningTabsProps) {
   const { loadAndSaveDataset } = useDataset();
   const [activeTab, setActiveTab] = useState(initialTab);
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -43,14 +49,19 @@ export default function CleaningTabs({ summary, initialTab = "filter", onClose }
   };
 
   const handleReset = async () => {
-    if (!confirm(`Revert dataset '${summary.name}' back to its original uploaded state? All cleaning steps will be undone.`)) return;
+    if (
+      !confirm(
+        `Revert dataset '${summary.name}' back to its original uploaded state? All cleaning steps will be undone.`
+      )
+    )
+      return;
     setIsResetting(true);
     try {
       const res = await resetDataset(summary.id);
       await loadAndSaveDataset(res.summary);
       handleSuccess(res.message);
-    } catch (e: any) {
-      alert(e.message || "Failed to reset dataset.");
+    } catch (e: unknown) {
+      alert(e instanceof Error ? e.message : "Failed to reset dataset.");
     } finally {
       setIsResetting(false);
     }
@@ -59,97 +70,132 @@ export default function CleaningTabs({ summary, initialTab = "filter", onClose }
   const tabs = [
     { id: "filter", label: "Filter", icon: Filter, count: null },
     { id: "sort", label: "Sort", icon: ArrowUpDown, count: null },
-    { id: "missing", label: "Missing Values", icon: FileQuestion, count: summary.missing_cells_count },
-    { id: "duplicates", label: "Duplicates", icon: CopyCheck, count: summary.duplicate_rows_count },
+    {
+      id: "missing",
+      label: "Missing Values",
+      icon: FileQuestion,
+      count: summary.missing_cells_count,
+    },
+    {
+      id: "duplicates",
+      label: "Duplicates",
+      icon: CopyCheck,
+      count: summary.duplicate_rows_count,
+    },
     { id: "edit", label: "Edit Structure", icon: FileEdit, count: null },
     { id: "types", label: "Data Types", icon: Binary, count: null },
   ];
 
   return (
-    <div className="space-y-4 rounded-2xl bg-slate-950/90 border border-indigo-500/30 p-4 sm:p-5 shadow-2xl backdrop-blur-md">
-      {/* Header bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800">
+    <Card className="border-border bg-card">
+      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 pb-3 border-b border-border">
         <div className="flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-indigo-500 animate-ping" />
-          <h2 className="text-sm sm:text-base font-bold text-white flex items-center gap-2">
-            <span>Data Cleaning Toolkit</span>
-            <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
-              Phase 2 Active
-            </span>
-          </h2>
+          <span className="size-2 rounded-full bg-[#6B2BEA]" />
+          <CardTitle className="text-sm sm:text-base font-semibold text-foreground">
+            Data Cleaning Toolkit
+          </CardTitle>
         </div>
 
         <div className="flex items-center gap-2">
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             onClick={handleReset}
             disabled={isResetting}
-            className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs font-medium border border-slate-700/70 flex items-center gap-1.5 transition-colors"
             title="Revert to original raw upload"
           >
-            <RotateCcw className={`w-3.5 h-3.5 text-amber-400 ${isResetting ? "animate-spin" : ""}`} />
+            <RotateCcw
+              data-icon="inline-start"
+              className={isResetting ? "animate-spin" : undefined}
+            />
             <span>Revert to Raw</span>
-          </button>
+          </Button>
 
           {onClose && (
-            <button
+            <Button
+              variant="ghost"
+              size="icon-sm"
               onClick={onClose}
-              className="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white transition-colors"
               title="Close cleaning panel"
             >
-              <X className="w-4 h-4" />
-            </button>
+              <X />
+            </Button>
           )}
         </div>
-      </div>
+      </CardHeader>
 
-      {/* Tabs navigation */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
-        {tabs.map((tab) => {
-          const Icon = tab.icon;
-          const isActive = activeTab === tab.id;
+      <CardContent className="flex flex-col gap-4 pt-4">
+        {/* Tabs navigation */}
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+          {tabs.map((tab) => {
+            const Icon = tab.icon;
+            const isActive = activeTab === tab.id;
 
-          return (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
-                isActive
-                  ? "bg-indigo-600 text-white shadow-md shadow-indigo-600/25"
-                  : "bg-slate-900/80 text-slate-400 hover:text-slate-200 hover:bg-slate-900 border border-slate-800/80"
-              }`}
-            >
-              <Icon className="w-3.5 h-3.5" />
-              <span>{tab.label}</span>
-              {tab.count !== null && tab.count > 0 && (
-                <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
-                  isActive ? "bg-indigo-800 text-indigo-200" : "bg-rose-500/20 text-rose-300"
-                }`}>
-                  {tab.count}
-                </span>
-              )}
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Live Feedback Message */}
-      {feedback && (
-        <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs flex items-center gap-2 animate-in fade-in duration-200">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-          <span className="font-medium">{feedback}</span>
-          <span className="text-[11px] text-emerald-400/80 ml-auto font-mono">Cleaned state auto-saved to disk</span>
+            return (
+              <Button
+                key={tab.id}
+                type="button"
+                variant={isActive ? "default" : "outline"}
+                size="sm"
+                onClick={() => setActiveTab(tab.id)}
+                className={
+                  isActive
+                    ? "bg-[#6B2BEA] text-white hover:bg-[#6B2BEA]/90 border-transparent"
+                    : "text-muted-foreground hover:text-foreground"
+                }
+              >
+                <Icon data-icon="inline-start" />
+                <span>{tab.label}</span>
+                {tab.count !== null && tab.count > 0 && (
+                  <Badge
+                    variant="outline"
+                    className={
+                      isActive
+                        ? "ml-1 h-4 px-1.5 text-[10px] font-mono border-white/30 text-white bg-white/15"
+                        : "ml-1 h-4 px-1.5 text-[10px] font-mono border-[#E8573A]/30 text-[#E8573A] bg-[#E8573A]/10"
+                    }
+                  >
+                    {tab.count}
+                  </Badge>
+                )}
+              </Button>
+            );
+          })}
         </div>
-      )}
 
-      {/* Active Tab Panel */}
-      <div>
-        {activeTab === "filter" && <FilterPanel summary={summary} onSuccess={handleSuccess} />}
-        {activeTab === "sort" && <SortPanel summary={summary} onSuccess={handleSuccess} />}
-        {activeTab === "missing" && <MissingPanel summary={summary} onSuccess={handleSuccess} />}
-        {activeTab === "duplicates" && <DuplicatePanel summary={summary} onSuccess={handleSuccess} />}
-        {activeTab === "edit" && <EditDataPanel summary={summary} onSuccess={handleSuccess} />}
-        {activeTab === "types" && <DataTypePanel summary={summary} onSuccess={handleSuccess} />}
-      </div>
-    </div>
+        {/* Live Feedback Message */}
+        {feedback && (
+          <div className="p-3 rounded-lg bg-[#3BA0E6]/10 border border-[#3BA0E6]/30 text-foreground text-xs flex items-center gap-2">
+            <CheckCircle2 className="size-4 text-[#3BA0E6] shrink-0" />
+            <span className="font-medium">{feedback}</span>
+            <span className="text-[11px] text-muted-foreground ml-auto font-mono">
+              Cleaned state auto-saved to disk
+            </span>
+          </div>
+        )}
+
+        {/* Active Tab Panel */}
+        <div>
+          {activeTab === "filter" && (
+            <FilterPanel summary={summary} onSuccess={handleSuccess} />
+          )}
+          {activeTab === "sort" && (
+            <SortPanel summary={summary} onSuccess={handleSuccess} />
+          )}
+          {activeTab === "missing" && (
+            <MissingPanel summary={summary} onSuccess={handleSuccess} />
+          )}
+          {activeTab === "duplicates" && (
+            <DuplicatePanel summary={summary} onSuccess={handleSuccess} />
+          )}
+          {activeTab === "edit" && (
+            <EditDataPanel summary={summary} onSuccess={handleSuccess} />
+          )}
+          {activeTab === "types" && (
+            <DataTypePanel summary={summary} onSuccess={handleSuccess} />
+          )}
+        </div>
+      </CardContent>
+    </Card>
   );
 }

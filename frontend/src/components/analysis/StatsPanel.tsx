@@ -65,11 +65,11 @@ export default function StatsPanel({ summary }: StatsPanelProps) {
   return (
     <div className="space-y-6">
       {/* Configuration Controls */}
-      <div className="p-4 rounded-xl bg-slate-900/60 border border-slate-800/80 backdrop-blur-sm">
+      <div className="p-4 rounded-xl bg-card border border-border backdrop-blur-sm">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
           {/* Column Selector */}
           <div className="md:col-span-6 space-y-1.5">
-            <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider flex items-center justify-between">
+            <label className="text-xs font-semibold text-foreground uppercase tracking-wider flex items-center justify-between">
               <span>Select Column to Analyze</span>
               {colMeta && (
                 <span className={`text-[10px] font-mono px-2 py-0.5 rounded border ${
@@ -84,7 +84,7 @@ export default function StatsPanel({ summary }: StatsPanelProps) {
             <select
               value={selectedColumn}
               onChange={(e) => setSelectedColumn(e.target.value)}
-              className="w-full bg-slate-950 border border-slate-700/80 rounded-lg px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+              className="w-full bg-background border border-border rounded-lg px-3 py-2 text-xs text-foreground focus:outline-none focus:border-[#6B2BEA]/40 focus:ring-1 focus:ring-indigo-500"
             >
               <optgroup label="Numeric Columns (Recommended for Math Stats)">
                 {numericColumns.map((col) => (
@@ -107,7 +107,7 @@ export default function StatsPanel({ summary }: StatsPanelProps) {
 
           {/* Operation Selector */}
           <div className="md:col-span-6 space-y-1.5">
-            <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider">
+            <label className="text-xs font-semibold text-foreground uppercase tracking-wider">
               Operation Scope
             </label>
             <div className="flex flex-wrap gap-1.5">
@@ -125,8 +125,8 @@ export default function StatsPanel({ summary }: StatsPanelProps) {
                   onClick={() => setSelectedOp(op.id)}
                   className={`px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all ${
                     selectedOp === op.id
-                      ? "bg-indigo-600 text-white shadow-md shadow-indigo-600/30"
-                      : "bg-slate-800 text-slate-400 hover:text-slate-200 hover:bg-slate-750 border border-slate-700/60"
+                      ? "bg-[#6B2BEA] text-white shadow-md shadow-indigo-600/30"
+                      : "bg-muted text-muted-foreground hover:text-foreground hover:bg-slate-750 border border-border/60"
                   }`}
                 >
                   {op.label}
@@ -150,8 +150,8 @@ export default function StatsPanel({ summary }: StatsPanelProps) {
 
       {/* Loading State */}
       {loading && (
-        <div className="p-12 text-center text-slate-400 text-xs flex flex-col items-center justify-center space-y-3">
-          <RefreshCw className="w-6 h-6 text-indigo-400 animate-spin" />
+        <div className="p-12 text-center text-muted-foreground text-xs flex flex-col items-center justify-center space-y-3">
+          <RefreshCw className="w-6 h-6 text-[#6B2BEA] animate-spin" />
           <span>Calculating statistical metrics for '{selectedColumn}'...</span>
         </div>
       )}
@@ -160,17 +160,17 @@ export default function StatsPanel({ summary }: StatsPanelProps) {
       {!loading && result && (
         <div className="space-y-4">
           {/* Data Distribution Bar */}
-          <div className="p-4 rounded-xl bg-slate-900/40 border border-slate-800/80 space-y-2">
+          <div className="p-4 rounded-xl bg-card border border-border space-y-2">
             <div className="flex items-center justify-between text-xs">
-              <span className="text-slate-400">
-                Column: <strong className="text-slate-200">{result.column}</strong> ({result.data_type})
+              <span className="text-muted-foreground">
+                Column: <strong className="text-foreground">{result.column}</strong> ({result.data_type})
               </span>
-              <span className="text-slate-400">
-                Total Rows: <strong className="text-slate-200">{result.total_count.toLocaleString()}</strong>
+              <span className="text-muted-foreground">
+                Total Rows: <strong className="text-foreground">{result.total_count.toLocaleString()}</strong>
               </span>
             </div>
             {/* Visual ratio bar */}
-            <div className="w-full h-2 rounded-full bg-slate-800 overflow-hidden flex">
+            <div className="w-full h-2 rounded-full bg-muted overflow-hidden flex">
               <div 
                 className="h-full bg-emerald-500" 
                 style={{ width: `${result.total_count > 0 ? (result.non_null_count / result.total_count) * 100 : 0}%` }} 
@@ -182,7 +182,7 @@ export default function StatsPanel({ summary }: StatsPanelProps) {
                 title={`Null: ${result.null_count}`}
               />
             </div>
-            <div className="flex items-center justify-between text-[11px] text-slate-500 pt-1">
+            <div className="flex items-center justify-between text-[11px] text-muted-foreground pt-1">
               <span className="text-emerald-400">
                 ● Non-null: {result.non_null_count.toLocaleString()} ({((result.non_null_count / Math.max(1, result.total_count)) * 100).toFixed(1)}%)
               </span>
@@ -194,70 +194,70 @@ export default function StatsPanel({ summary }: StatsPanelProps) {
 
           {/* Metric Cards Grid */}
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5">
-            <div className="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800/80 hover:border-slate-700 transition-colors">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">SUM (Total)</p>
-              <p className="mt-1 text-lg font-bold text-white font-mono truncate" title={formatVal(result.stats.sum)}>
+            <div className="p-3.5 rounded-xl bg-card border border-border hover:border-border transition-colors">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">SUM (Total)</p>
+              <p className="mt-1 text-lg font-bold text-foreground font-mono truncate" title={formatVal(result.stats.sum)}>
                 {formatVal(result.stats.sum)}
               </p>
-              <p className="text-[10px] text-slate-500 mt-1">Summation of non-null values</p>
+              <p className="text-[10px] text-muted-foreground mt-1">Summation of non-null values</p>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800/80 hover:border-slate-700 transition-colors">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">AVG (Mean)</p>
-              <p className="mt-1 text-lg font-bold text-indigo-300 font-mono truncate" title={formatVal(result.stats.avg)}>
+            <div className="p-3.5 rounded-xl bg-card border border-border hover:border-border transition-colors">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">AVG (Mean)</p>
+              <p className="mt-1 text-lg font-bold text-[#6B2BEA] font-mono truncate" title={formatVal(result.stats.avg)}>
                 {formatVal(result.stats.avg)}
               </p>
-              <p className="text-[10px] text-slate-500 mt-1">Arithmetic average</p>
+              <p className="text-[10px] text-muted-foreground mt-1">Arithmetic average</p>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800/80 hover:border-slate-700 transition-colors">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">MEDIAN (50th %)</p>
+            <div className="p-3.5 rounded-xl bg-card border border-border hover:border-border transition-colors">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">MEDIAN (50th %)</p>
               <p className="mt-1 text-lg font-bold text-cyan-300 font-mono truncate" title={formatVal(result.stats.median)}>
                 {formatVal(result.stats.median)}
               </p>
-              <p className="text-[10px] text-slate-500 mt-1">Middle sorted value</p>
+              <p className="text-[10px] text-muted-foreground mt-1">Middle sorted value</p>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800/80 hover:border-slate-700 transition-colors">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">COUNT (N)</p>
+            <div className="p-3.5 rounded-xl bg-card border border-border hover:border-border transition-colors">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">COUNT (N)</p>
               <p className="mt-1 text-lg font-bold text-emerald-300 font-mono truncate" title={formatVal(result.stats.count)}>
                 {formatVal(result.stats.count)}
               </p>
-              <p className="text-[10px] text-slate-500 mt-1">Valid population count</p>
+              <p className="text-[10px] text-muted-foreground mt-1">Valid population count</p>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800/80 hover:border-slate-700 transition-colors">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">MINIMUM</p>
+            <div className="p-3.5 rounded-xl bg-card border border-border hover:border-border transition-colors">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">MINIMUM</p>
               <p className="mt-1 text-lg font-bold text-amber-300 font-mono truncate" title={formatVal(result.stats.min)}>
                 {formatVal(result.stats.min)}
               </p>
-              <p className="text-[10px] text-slate-500 mt-1">Smallest observation</p>
+              <p className="text-[10px] text-muted-foreground mt-1">Smallest observation</p>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800/80 hover:border-slate-700 transition-colors">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">MAXIMUM</p>
+            <div className="p-3.5 rounded-xl bg-card border border-border hover:border-border transition-colors">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">MAXIMUM</p>
               <p className="mt-1 text-lg font-bold text-amber-300 font-mono truncate" title={formatVal(result.stats.max)}>
                 {formatVal(result.stats.max)}
               </p>
-              <p className="text-[10px] text-slate-500 mt-1">Largest observation</p>
+              <p className="text-[10px] text-muted-foreground mt-1">Largest observation</p>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800/80 hover:border-slate-700 transition-colors">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">STD DEVIATION</p>
+            <div className="p-3.5 rounded-xl bg-card border border-border hover:border-border transition-colors">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">STD DEVIATION</p>
               <p className="mt-1 text-lg font-bold text-purple-300 font-mono truncate" title={formatVal(result.stats.std)}>
                 {formatVal(result.stats.std)}
               </p>
-              <p className="text-[10px] text-slate-500 mt-1">Sample variance spread</p>
+              <p className="text-[10px] text-muted-foreground mt-1">Sample variance spread</p>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800/80 hover:border-slate-700 transition-colors">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">RANGE (Max - Min)</p>
-              <p className="mt-1 text-lg font-bold text-slate-200 font-mono truncate">
+            <div className="p-3.5 rounded-xl bg-card border border-border hover:border-border transition-colors">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">RANGE (Max - Min)</p>
+              <p className="mt-1 text-lg font-bold text-foreground font-mono truncate">
                 {result.stats.max !== null && result.stats.min !== null
                   ? formatVal(result.stats.max - result.stats.min)
                   : "N/A"}
               </p>
-              <p className="text-[10px] text-slate-500 mt-1">Spread width</p>
+              <p className="text-[10px] text-muted-foreground mt-1">Spread width</p>
             </div>
           </div>
         </div>

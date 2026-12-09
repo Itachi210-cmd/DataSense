@@ -40,14 +40,14 @@ export default function MissingPanel({ summary, onSuccess }: MissingPanelProps) 
   };
 
   return (
-    <div className="space-y-4 p-4 rounded-xl bg-slate-900/60 border border-slate-800">
+    <div className="space-y-4 p-4 rounded-xl bg-card border border-border">
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="text-sm font-semibold text-slate-100 flex items-center gap-2">
+          <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
             <FileQuestion className="w-4 h-4 text-amber-400" />
             <span>Missing Values Remediation</span>
           </h3>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-muted-foreground">
             {summary.missing_cells_count} total missing cells ({summary.missing_cells_percentage}% of dataset)
           </p>
         </div>
@@ -70,7 +70,7 @@ export default function MissingPanel({ summary, onSuccess }: MissingPanelProps) 
             <Check className="w-4 h-4" />
             <span>No missing values detected!</span>
           </p>
-          <p className="text-[11px] text-slate-400">All cells in all columns contain complete data.</p>
+          <p className="text-[11px] text-muted-foreground">All cells in all columns contain complete data.</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -80,18 +80,18 @@ export default function MissingPanel({ summary, onSuccess }: MissingPanelProps) 
             return (
               <div
                 key={col.index}
-                className="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 flex flex-col justify-between space-y-3"
+                className="p-3.5 rounded-xl bg-background border border-border flex flex-col justify-between space-y-3"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <div className="flex items-center gap-1.5">
-                      <span className="font-mono text-xs text-indigo-400 font-bold bg-slate-900 px-1 py-0.2 rounded">
+                      <span className="font-mono text-xs text-[#6B2BEA] font-bold bg-card px-1 py-0.2 rounded">
                         {col.letter}
                       </span>
-                      <h4 className="text-xs font-bold text-slate-100 truncate max-w-[180px]" title={col.name}>
+                      <h4 className="text-xs font-bold text-foreground truncate max-w-[180px]" title={col.name}>
                         {col.name}
                       </h4>
-                      <span className="text-[10px] text-slate-400">({col.data_type})</span>
+                      <span className="text-[10px] text-muted-foreground">({col.data_type})</span>
                     </div>
                     <p className="text-[11px] text-amber-400 font-mono mt-0.5">
                       {col.null_count} nulls ({col.null_percentage}%)
@@ -103,7 +103,7 @@ export default function MissingPanel({ summary, onSuccess }: MissingPanelProps) 
                   <button
                     onClick={() => handleApply(col.name, "drop_rows")}
                     disabled={isSubmitting}
-                    className="px-2 py-1 rounded bg-slate-900 hover:bg-slate-800 text-slate-300 text-[11px] border border-slate-800 transition-colors"
+                    className="px-2 py-1 rounded bg-card hover:bg-muted text-foreground text-[11px] border border-border transition-colors"
                   >
                     Drop Rows
                   </button>
@@ -113,7 +113,7 @@ export default function MissingPanel({ summary, onSuccess }: MissingPanelProps) 
                       <button
                         onClick={() => handleApply(col.name, "fill_mean")}
                         disabled={isSubmitting}
-                        className="px-2 py-1 rounded bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-300 text-[11px] border border-indigo-500/20 transition-colors"
+                        className="px-2 py-1 rounded bg-[#6B2BEA]/10 hover:bg-[#6B2BEA]/20 text-[#6B2BEA] text-[11px] border border-[#6B2BEA]/40 transition-colors"
                         title={`Fill with mean (${col.mean_value})`}
                       >
                         Fill Mean ({col.mean_value})
@@ -136,7 +136,7 @@ export default function MissingPanel({ summary, onSuccess }: MissingPanelProps) 
                       if (val !== null) handleApply(col.name, "fill_custom", val);
                     }}
                     disabled={isSubmitting}
-                    className="px-2 py-1 rounded bg-slate-900 hover:bg-slate-800 text-slate-300 text-[11px] border border-slate-800 transition-colors"
+                    className="px-2 py-1 rounded bg-card hover:bg-muted text-foreground text-[11px] border border-border transition-colors"
                   >
                     Custom Fill...
                   </button>

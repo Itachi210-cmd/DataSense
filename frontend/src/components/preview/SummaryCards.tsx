@@ -2,18 +2,47 @@
 
 import React from "react";
 import { DatasetSummary } from "@/lib/types";
-import { 
-  Layers, 
-  Columns, 
-  AlertTriangle, 
-  CopyCheck, 
-  HardDrive, 
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Layers,
+  Columns,
+  AlertTriangle,
+  CopyCheck,
+  HardDrive,
   FileText,
-  HelpCircle
 } from "lucide-react";
 
 interface SummaryCardsProps {
   summary: DatasetSummary;
+}
+
+export function SummaryCardsSkeleton() {
+  return (
+    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+      {Array.from({ length: 6 }).map((_, idx) => (
+        <Card key={idx} size="sm">
+          <CardHeader>
+            <Skeleton className="h-3.5 w-20" />
+            <CardAction>
+              <Skeleton className="size-7 rounded-lg" />
+            </CardAction>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-1.5">
+            <Skeleton className="h-6 w-16" />
+            <Skeleton className="h-3 w-24" />
+          </CardContent>
+        </Card>
+      ))}
+    </div>
+  );
 }
 
 export default function SummaryCards({ summary }: SummaryCardsProps) {
@@ -23,48 +52,51 @@ export default function SummaryCards({ summary }: SummaryCardsProps) {
       value: summary.row_count.toLocaleString(),
       subtitle: `${summary.columns.length} columns loaded`,
       icon: Layers,
-      color: "text-blue-400",
-      bgColor: "bg-blue-500/10 border-blue-500/20",
+      iconClass: "bg-muted text-muted-foreground border-border",
     },
     {
       title: "Total Columns",
       value: summary.column_count.toString(),
       subtitle: "Features / Attributes",
       icon: Columns,
-      color: "text-indigo-400",
-      bgColor: "bg-indigo-500/10 border-indigo-500/20",
+      iconClass: "bg-muted text-muted-foreground border-border",
     },
     {
       title: "Missing Values",
       value: summary.missing_cells_count.toLocaleString(),
       subtitle: `${summary.missing_cells_percentage}% of all cells`,
       icon: AlertTriangle,
-      color: summary.missing_cells_count > 0 ? "text-amber-400" : "text-emerald-400",
-      bgColor: summary.missing_cells_count > 0 ? "bg-amber-500/10 border-amber-500/20" : "bg-emerald-500/10 border-emerald-500/20",
+      iconClass:
+        summary.missing_cells_count > 0
+          ? "bg-[#E8573A]/10 text-[#E8573A] border-[#E8573A]/30"
+          : "bg-muted text-muted-foreground border-border",
     },
     {
       title: "Duplicate Rows",
       value: summary.duplicate_rows_count.toLocaleString(),
-      subtitle: summary.duplicate_rows_count > 0 ? "Potential redundancy" : "No duplicates found",
+      subtitle:
+        summary.duplicate_rows_count > 0
+          ? "Potential redundancy"
+          : "No duplicates found",
       icon: CopyCheck,
-      color: summary.duplicate_rows_count > 0 ? "text-rose-400" : "text-emerald-400",
-      bgColor: summary.duplicate_rows_count > 0 ? "bg-rose-500/10 border-rose-500/20" : "bg-emerald-500/10 border-emerald-500/20",
+      iconClass:
+        summary.duplicate_rows_count > 0
+          ? "bg-destructive/10 text-destructive border-destructive/20"
+          : "bg-muted text-muted-foreground border-border",
     },
     {
       title: "Memory Size",
       value: summary.memory_usage_formatted,
       subtitle: `Disk: ${summary.file_size_formatted}`,
       icon: HardDrive,
-      color: "text-cyan-400",
-      bgColor: "bg-cyan-500/10 border-cyan-500/20",
+      iconClass: "bg-muted text-muted-foreground border-border",
     },
     {
       title: "File Format",
       value: summary.file_type.toUpperCase(),
       subtitle: "Parsed via Pandas Engine",
       icon: FileText,
-      color: "text-purple-400",
-      bgColor: "bg-purple-500/10 border-purple-500/20",
+      iconClass: "bg-muted text-muted-foreground border-border",
     },
   ];
 
@@ -73,28 +105,27 @@ export default function SummaryCards({ summary }: SummaryCardsProps) {
       {cards.map((c, idx) => {
         const Icon = c.icon;
         return (
-          <div
-            key={idx}
-            className="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800/80 hover:border-slate-700/80 transition-all flex flex-col justify-between"
-          >
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+          <Card key={idx} size="sm" className="justify-between">
+            <CardHeader className="items-center">
+              <CardTitle className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
                 {c.title}
-              </span>
-              <div className={`p-1.5 rounded-lg border ${c.bgColor} ${c.color}`}>
-                <Icon className="w-3.5 h-3.5" />
-              </div>
-            </div>
+              </CardTitle>
+              <CardAction>
+                <div className={`p-1.5 rounded-md border ${c.iconClass}`}>
+                  <Icon className="size-3.5" />
+                </div>
+              </CardAction>
+            </CardHeader>
 
-            <div>
-              <div className="text-xl font-bold tracking-tight text-white">
+            <CardContent className="flex flex-col gap-0.5">
+              <div className="text-xl font-bold tracking-tight text-foreground">
                 {c.value}
               </div>
-              <div className="text-[11px] text-slate-500 truncate mt-0.5">
+              <CardDescription className="text-[11px] truncate">
                 {c.subtitle}
-              </div>
-            </div>
-          </div>
+              </CardDescription>
+            </CardContent>
+          </Card>
         );
       })}
     </div>

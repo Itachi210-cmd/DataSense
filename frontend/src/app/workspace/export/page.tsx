@@ -150,7 +150,7 @@ function ExportDashboardContent() {
                 <div className="flex items-center gap-2 mb-1.5">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20 flex items-center gap-1">
                     <Sparkles className="w-3 h-3" />
-                    Phase 5 Active • Export Hub
+                    Export Hub
                   </span>
                   <span className="text-[11px] text-slate-400 font-mono">
                     {activeDataset.name}

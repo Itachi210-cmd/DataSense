@@ -1,11 +1,12 @@
 "use client";
 
 import React from "react";
-import { 
-  ChevronLeft, 
-  ChevronRight, 
-  ChevronsLeft, 
-  ChevronsRight 
+import { Button } from "@/components/ui/button";
+import {
+  ChevronLeft,
+  ChevronRight,
+  ChevronsLeft,
+  ChevronsRight,
 } from "lucide-react";
 
 interface TablePaginationProps {
@@ -29,21 +30,31 @@ export default function TablePagination({
   const endRow = Math.min(page * pageSize, totalRows);
 
   return (
-    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 bg-slate-950 border-t border-slate-800/80 text-xs text-slate-400">
+    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 bg-card border-t border-border text-xs text-muted-foreground">
       {/* Left: Row Range & Page Size */}
       <div className="flex items-center gap-4">
         <span>
-          Showing <span className="font-semibold text-slate-200">{startRow.toLocaleString()}</span> to{" "}
-          <span className="font-semibold text-slate-200">{endRow.toLocaleString()}</span> of{" "}
-          <span className="font-semibold text-slate-200">{totalRows.toLocaleString()}</span> rows
+          Showing{" "}
+          <span className="font-semibold text-foreground">
+            {startRow.toLocaleString()}
+          </span>{" "}
+          to{" "}
+          <span className="font-semibold text-foreground">
+            {endRow.toLocaleString()}
+          </span>{" "}
+          of{" "}
+          <span className="font-semibold text-foreground">
+            {totalRows.toLocaleString()}
+          </span>{" "}
+          rows
         </span>
 
-        <div className="flex items-center gap-1.5 border-l border-slate-800 pl-4">
-          <span className="text-slate-500">Rows per page:</span>
+        <div className="flex items-center gap-1.5 border-l border-border pl-4">
+          <span>Rows per page:</span>
           <select
             value={pageSize}
             onChange={(e) => onPageSizeChange(Number(e.target.value))}
-            className="bg-slate-900 border border-slate-800 rounded px-2 py-1 text-slate-200 font-medium focus:outline-none focus:border-indigo-500"
+            className="bg-background border border-border rounded px-2 py-1 text-foreground font-medium focus:outline-none focus:border-ring"
           >
             <option value={10}>10</option>
             <option value={25}>25</option>
@@ -55,46 +66,50 @@ export default function TablePagination({
 
       {/* Right: Page Navigation Controls */}
       <div className="flex items-center gap-1.5">
-        <span className="mr-2 text-slate-500">
-          Page <span className="font-semibold text-slate-200">{page}</span> of{" "}
-          <span className="font-semibold text-slate-200">{totalPages}</span>
+        <span className="mr-2">
+          Page <span className="font-semibold text-foreground">{page}</span> of{" "}
+          <span className="font-semibold text-foreground">{totalPages}</span>
         </span>
 
-        <button
+        <Button
+          variant="outline"
+          size="icon-sm"
           onClick={() => onPageChange(1)}
           disabled={page <= 1}
-          className="p-1.5 rounded-lg border border-slate-800 bg-slate-900 text-slate-300 hover:text-white hover:bg-slate-800 disabled:opacity-30 disabled:pointer-events-none transition-colors"
           title="First Page"
         >
-          <ChevronsLeft className="w-4 h-4" />
-        </button>
+          <ChevronsLeft />
+        </Button>
 
-        <button
+        <Button
+          variant="outline"
+          size="icon-sm"
           onClick={() => onPageChange(page - 1)}
           disabled={page <= 1}
-          className="p-1.5 rounded-lg border border-slate-800 bg-slate-900 text-slate-300 hover:text-white hover:bg-slate-800 disabled:opacity-30 disabled:pointer-events-none transition-colors"
           title="Previous Page"
         >
-          <ChevronLeft className="w-4 h-4" />
-        </button>
+          <ChevronLeft />
+        </Button>
 
-        <button
+        <Button
+          variant="outline"
+          size="icon-sm"
           onClick={() => onPageChange(page + 1)}
           disabled={page >= totalPages}
-          className="p-1.5 rounded-lg border border-slate-800 bg-slate-900 text-slate-300 hover:text-white hover:bg-slate-800 disabled:opacity-30 disabled:pointer-events-none transition-colors"
           title="Next Page"
         >
-          <ChevronRight className="w-4 h-4" />
-        </button>
+          <ChevronRight />
+        </Button>
 
-        <button
+        <Button
+          variant="outline"
+          size="icon-sm"
           onClick={() => onPageChange(totalPages)}
           disabled={page >= totalPages}
-          className="p-1.5 rounded-lg border border-slate-800 bg-slate-900 text-slate-300 hover:text-white hover:bg-slate-800 disabled:opacity-30 disabled:pointer-events-none transition-colors"
           title="Last Page"
         >
-          <ChevronsRight className="w-4 h-4" />
-        </button>
+          <ChevronsRight />
+        </Button>
       </div>
     </div>
   );

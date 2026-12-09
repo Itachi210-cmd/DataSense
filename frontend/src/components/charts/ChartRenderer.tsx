@@ -88,7 +88,7 @@ export default function ChartRenderer({ config, payload, height = 340 }: ChartRe
             {payload.error_message || `Columns [${payload.missing_columns.join(", ")}] were deleted or renamed in data cleaning.`}
           </p>
         </div>
-        <span className="text-[11px] font-mono bg-slate-900 px-2.5 py-1 rounded text-slate-400 border border-slate-800">
+        <span className="text-[11px] font-mono bg-card px-2.5 py-1 rounded text-muted-foreground border border-border">
           Tip: Edit chart to select available columns
         </span>
       </div>
@@ -100,7 +100,7 @@ export default function ChartRenderer({ config, payload, height = 340 }: ChartRe
     return (
       <div 
         style={{ height }}
-        className="w-full rounded-xl bg-slate-900/30 border border-slate-800/80 p-6 flex flex-col items-center justify-center text-center space-y-2 text-slate-500"
+        className="w-full rounded-xl bg-card border border-border p-6 flex flex-col items-center justify-center text-center space-y-2 text-muted-foreground"
       >
         <HelpCircle className="w-8 h-8 text-slate-600" />
         <p className="text-xs">No data points to render</p>

@@ -35,14 +35,14 @@ export default function DuplicatePanel({ summary, onSuccess }: DuplicatePanelPro
   };
 
   return (
-    <div className="space-y-4 p-4 rounded-xl bg-slate-900/60 border border-slate-800">
+    <div className="space-y-4 p-4 rounded-xl bg-card border border-border">
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="text-sm font-semibold text-slate-100 flex items-center gap-2">
+          <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
             <CopyCheck className="w-4 h-4 text-rose-400" />
             <span>Duplicate Rows Detection</span>
           </h3>
-          <p className="text-xs text-slate-400">Detect and remove identical records</p>
+          <p className="text-xs text-muted-foreground">Detect and remove identical records</p>
         </div>
 
         <div className="flex items-center gap-2">
@@ -62,21 +62,21 @@ export default function DuplicatePanel({ summary, onSuccess }: DuplicatePanelPro
             <CheckCircle2 className="w-4 h-4" />
             <span>Clean dataset: No duplicate rows detected!</span>
           </p>
-          <p className="text-[11px] text-slate-400">All {summary.row_count} rows are distinct.</p>
+          <p className="text-[11px] text-muted-foreground">All {summary.row_count} rows are distinct.</p>
         </div>
       ) : (
-        <div className="space-y-3 p-4 rounded-xl bg-slate-950/70 border border-slate-800">
-          <p className="text-xs text-slate-300">
+        <div className="space-y-3 p-4 rounded-xl bg-background border border-border">
+          <p className="text-xs text-foreground">
             DataSense detected <strong className="text-rose-400">{summary.duplicate_rows_count} duplicate rows</strong> in this dataset. Removing duplicates will clean redundancy while keeping one copy of each record.
           </p>
 
           <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
             <div className="flex items-center gap-2 text-xs">
-              <span className="text-slate-400">Keep occurrence:</span>
+              <span className="text-muted-foreground">Keep occurrence:</span>
               <select
                 value={keep}
                 onChange={(e) => setKeep(e.target.value as "first" | "last")}
-                className="bg-slate-900 border border-slate-700/80 rounded px-2.5 py-1 text-slate-200 focus:outline-none focus:border-indigo-500"
+                className="bg-card border border-border rounded px-2.5 py-1 text-foreground focus:outline-none focus:border-[#6B2BEA]/40"
               >
                 <option value="first">Keep First Occurrence</option>
                 <option value="last">Keep Last Occurrence</option>
